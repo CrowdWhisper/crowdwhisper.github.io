@@ -5,6 +5,21 @@
   {%- seo -%}
   <link rel="icon" type="image/png" sizes="96x96" href="{{ "/assets/crowdwhisper-avatar-96.png" | relative_url }}">
   <link rel="apple-touch-icon" href="{{ "/assets/crowdwhisper-apple-touch-icon.png" | relative_url }}">
+  <script>
+    (function () {
+      var t = "day";
+      try {
+        var s = localStorage.getItem("cw-background");
+        if (s === "day" || s === "evening" || s === "night") t = s;
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <style>
+    html, body { background-color: #fbfaf6; }
+    html[data-theme="evening"], html[data-theme="evening"] body { background-color: #2a221c; }
+    html[data-theme="night"], html[data-theme="night"] body { background-color: #121418; }
+  </style>
   <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
   {%- feed_meta -%}
   <script data-goatcounter="https://crowdwhisper.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

@@ -1,0 +1,63 @@
+{%- comment -%} Day / evening / night background switch. Icons match the footer social buttons. {%- endcomment -%}
+<div class="theme-toggle-bar">
+  <div class="wrapper">
+    <div class="theme-toggle" role="group" aria-label="Background">
+      <ul class="socials">
+        <li>
+          <button type="button" class="social-link" data-theme-set="day" aria-label="Day background" aria-pressed="true">
+            <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-6.25a1 1 0 0 1 1 1V5a1 1 0 1 1-2 0V2.75a1 1 0 0 1 1-1zM5.99 4.58a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 1 1-1.41 1.41L5.99 5.99a1 1 0 0 1 0-1.41zM1.75 11a1 1 0 0 1 1-1H5a1 1 0 1 1 0 2H2.75a1 1 0 0 1-1-1zm3.24 7.42a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 1 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41 0zM12 19a1 1 0 0 1 1 1v2.25a1 1 0 1 1-2 0V20a1 1 0 0 1 1-1zm6.01-1.58a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 1 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 0zM21.25 11a1 1 0 0 1-1 1H18a1 1 0 1 1 0-2h2.25a1 1 0 0 1 1 1zm-3.24-7.42a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 1 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 0z"/></svg>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="social-link" data-theme-set="evening" aria-label="Evening background" aria-pressed="false">
+            <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.1 2.01A10 10 0 1 0 22 11.9 8 8 0 0 1 12.1 2.01z"/></svg>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="social-link" data-theme-set="night" aria-label="Night background" aria-pressed="false">
+            <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.20 4.40L9.67 8.97L14.48 8.96L10.59 11.78L12.08 16.34L8.20 13.51L4.32 16.34L5.81 11.78L1.92 8.96L6.73 8.97zM17.20 2.60L18.23 5.79L21.57 5.78L18.86 7.74L19.90 10.92L17.20 8.95L14.50 10.92L15.54 7.74L12.83 5.78L16.17 5.79zM16.60 14.00L17.36 16.35L19.83 16.35L17.83 17.80L18.60 20.15L16.60 18.69L14.60 20.15L15.37 17.80L13.37 16.35L15.84 16.35z"/></svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  var key = "cw-background";
+  var allowed = { day: true, evening: true, night: true };
+  var bar = document.querySelector(".theme-toggle");
+  if (!bar) return;
+
+  function apply(t, persist) {
+    if (!allowed[t]) t = "day";
+    root.setAttribute("data-theme", t);
+    if (persist) {
+      try { localStorage.setItem(key, t); } catch (e) {}
+    }
+    var buttons = bar.querySelectorAll("[data-theme-set]");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-theme-set") === t ? "true" : "false");
+    }
+  }
+
+  apply(root.getAttribute("data-theme") || "day", false);
+
+  bar.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-theme-set]");
+    if (!btn || !bar.contains(btn)) return;
+    apply(btn.getAttribute("data-theme-set"), true);
+  });
+
+  bar.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    var buttons = Array.prototype.slice.call(bar.querySelectorAll("[data-theme-set]"));
+    var i = buttons.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    var n = e.key === "ArrowRight" ? (i + 1) % buttons.length : (i - 1 + buttons.length) % buttons.length;
+    buttons[n].focus();
+  });
+})();
+</script>
