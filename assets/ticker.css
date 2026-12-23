@@ -324,11 +324,26 @@
   border-top: 1px solid var(--border);
   font-size: 0.72rem;
   white-space: nowrap;
-  gap: 6px;
+  gap: 12px;
   color: var(--muted);
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.cw-ticker-footer-source,
+.cw-ticker-footer-frame {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* The minima .wrapper clearfix ::after becomes a flex item in this row; together with the
+   row gap it held the ticker ~8px in from the right edge. Drop it so the ticker (and its
+   dropdown, right: 0) ends flush with the About button above. */
+.theme-toggle-bar > .wrapper::before,
+.theme-toggle-bar > .wrapper::after {
+  display: none;
+  content: none;
 }
 
 @media (max-width: 480px) {

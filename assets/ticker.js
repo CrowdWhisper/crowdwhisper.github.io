@@ -569,7 +569,15 @@
         listEl.appendChild(row);
       })(coins[i]);
     }
-    footerEl.textContent = sourceLabel;
+    footerEl.textContent = "";
+    var srcSpan = document.createElement("span");
+    srcSpan.className = "cw-ticker-footer-source";
+    srcSpan.textContent = sourceLabel;
+    var frameSpan = document.createElement("span");
+    frameSpan.className = "cw-ticker-footer-frame";
+    frameSpan.textContent = "24h change";
+    footerEl.appendChild(srcSpan);
+    footerEl.appendChild(frameSpan);
   }
 
   function openMenu() {
