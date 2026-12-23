@@ -1,27 +1,59 @@
-{%- comment -%} Day / evening / night background switch. Icons match the footer social buttons. {%- endcomment -%}
+{%- comment -%}
+  CrowdWhisper theme toggle + Top-10 non-stablecoin ticker & stick-man athlete.
+  Drop-in replacement for _includes/theme-toggle.html.
+  Requires:
+    - /assets/ticker.css
+    - /assets/ticker.js
+    - /assets/data/prices-fallback.json
+    - /assets/avatars/coin-trx.png (in addition to existing coin-*.png avatars)
+{%- endcomment -%}
 <div class="theme-toggle-bar">
-  <div class="wrapper">
-    <div class="theme-toggle" role="group" aria-label="Background">
-      <ul class="socials">
-        <li>
-          <button type="button" class="social-link" data-theme-set="day" aria-label="Day background" aria-pressed="true">
-            <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-6.25a1 1 0 0 1 1 1V5a1 1 0 1 1-2 0V2.75a1 1 0 0 1 1-1zM5.99 4.58a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 1 1-1.41 1.41L5.99 5.99a1 1 0 0 1 0-1.41zM1.75 11a1 1 0 0 1 1-1H5a1 1 0 1 1 0 2H2.75a1 1 0 0 1-1-1zm3.24 7.42a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 1 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41 0zM12 19a1 1 0 0 1 1 1v2.25a1 1 0 1 1-2 0V20a1 1 0 0 1 1-1zm6.01-1.58a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 1 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 0zM21.25 11a1 1 0 0 1-1 1H18a1 1 0 1 1 0-2h2.25a1 1 0 0 1 1 1zm-3.24-7.42a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 1 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 0z"/></svg>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="social-link" data-theme-set="evening" aria-label="Evening background" aria-pressed="false">
-            <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.1 2.01A10 10 0 1 0 22 11.9 8 8 0 0 1 12.1 2.01z"/></svg>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="social-link" data-theme-set="night" aria-label="Night background" aria-pressed="false">
-            <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.20 4.40L9.67 8.97L14.48 8.96L10.59 11.78L12.08 16.34L8.20 13.51L4.32 16.34L5.81 11.78L1.92 8.96L6.73 8.97zM17.20 2.60L18.23 5.79L21.57 5.78L18.86 7.74L19.90 10.92L17.20 8.95L14.50 10.92L15.54 7.74L12.83 5.78L16.17 5.79zM16.60 14.00L17.36 16.35L19.83 16.35L17.83 17.80L18.60 20.15L16.60 18.69L14.60 20.15L15.37 17.80L13.37 16.35L15.84 16.35z"/></svg>
-          </button>
-        </li>
-      </ul>
+  <div class="wrapper theme-toggle-row">
+    <div class="theme-toggle cw-theme-dd" role="group" aria-label="Background">
+      <button type="button" class="cw-theme-btn" id="cw-theme-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="cw-theme-menu" aria-label="Change background">
+        <span class="cw-theme-current" data-theme-icon="day"><svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-6.25a1 1 0 0 1 1 1V5a1 1 0 1 1-2 0V2.75a1 1 0 0 1 1-1zM5.99 4.58a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 1 1-1.41 1.41L5.99 5.99a1 1 0 0 1 0-1.41zM1.75 11a1 1 0 0 1 1-1H5a1 1 0 1 1 0 2H2.75a1 1 0 0 1-1-1zm3.24 7.42a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 1 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41 0zM12 19a1 1 0 0 1 1 1v2.25a1 1 0 1 1-2 0V20a1 1 0 0 1 1-1zm6.01-1.58a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 1 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 0zM21.25 11a1 1 0 0 1-1 1H18a1 1 0 1 1 0-2h2.25a1 1 0 0 1 1 1zm-3.24-7.42a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 1 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 0z"/></svg></span>
+        <span class="cw-theme-current" data-theme-icon="evening" hidden><svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.1 2.01A10 10 0 1 0 22 11.9 8 8 0 0 1 12.1 2.01z"/></svg></span>
+        <span class="cw-theme-current" data-theme-icon="night" hidden><svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.20 4.40L9.67 8.97L14.48 8.96L10.59 11.78L12.08 16.34L8.20 13.51L4.32 16.34L5.81 11.78L1.92 8.96L6.73 8.97zM17.20 2.60L18.23 5.79L21.57 5.78L18.86 7.74L19.90 10.92L17.20 8.95L14.50 10.92L15.54 7.74L12.83 5.78L16.17 5.79zM16.60 14.00L17.36 16.35L19.83 16.35L17.83 17.80L18.60 20.15L16.60 18.69L14.60 20.15L15.37 17.80L13.37 16.35L15.84 16.35z"/></svg></span>
+        <span class="cw-theme-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="cw-theme-menu" id="cw-theme-menu" role="listbox" aria-label="Background options" hidden>
+        <button type="button" class="cw-theme-opt" role="option" data-theme-set="day" aria-selected="true"><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-6.25a1 1 0 0 1 1 1V5a1 1 0 1 1-2 0V2.75a1 1 0 0 1 1-1zM5.99 4.58a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 1 1-1.41 1.41L5.99 5.99a1 1 0 0 1 0-1.41zM1.75 11a1 1 0 0 1 1-1H5a1 1 0 1 1 0 2H2.75a1 1 0 0 1-1-1zm3.24 7.42a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 1 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41 0zM12 19a1 1 0 0 1 1 1v2.25a1 1 0 1 1-2 0V20a1 1 0 0 1 1-1zm6.01-1.58a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 1 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 0zM21.25 11a1 1 0 0 1-1 1H18a1 1 0 1 1 0-2h2.25a1 1 0 0 1 1 1zm-3.24-7.42a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 1 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 0z"/></svg><span>Day</span></button>
+        <button type="button" class="cw-theme-opt" role="option" data-theme-set="evening" aria-selected="false"><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.1 2.01A10 10 0 1 0 22 11.9 8 8 0 0 1 12.1 2.01z"/></svg><span>Evening</span></button>
+        <button type="button" class="cw-theme-opt" role="option" data-theme-set="night" aria-selected="false"><svg class="social-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.20 4.40L9.67 8.97L14.48 8.96L10.59 11.78L12.08 16.34L8.20 13.51L4.32 16.34L5.81 11.78L1.92 8.96L6.73 8.97zM17.20 2.60L18.23 5.79L21.57 5.78L18.86 7.74L19.90 10.92L17.20 8.95L14.50 10.92L15.54 7.74L12.83 5.78L16.17 5.79zM16.60 14.00L17.36 16.35L19.83 16.35L17.83 17.80L18.60 20.15L16.60 18.69L14.60 20.15L15.37 17.80L13.37 16.35L15.84 16.35z"/></svg><span>Night</span></button>
+      </div>
+    </div>
+
+    <div
+      class="cw-ticker"
+      id="cw-ticker"
+      data-fallback-url="{{ '/assets/data/prices-fallback.json' | relative_url }}"
+      data-avatar-base="{{ '/assets/avatars/' | relative_url }}"
+    >
+      <button
+        type="button"
+        class="cw-ticker-btn"
+        id="cw-ticker-btn"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="cw-ticker-menu"
+      >
+        <span class="cw-athlete-slot" id="cw-athlete-slot" aria-hidden="true"></span>
+        <img class="cw-ticker-avatar" id="cw-ticker-avatar" src="" alt="" width="22" height="22" />
+        <span class="cw-ticker-sym" id="cw-ticker-sym">BTC</span>
+        <span class="cw-ticker-price" id="cw-ticker-price">--</span>
+        <span class="cw-ticker-chg" id="cw-ticker-chg">--</span>
+        <span class="cw-ticker-caret" aria-hidden="true">▾</span>
+      </button>
+
+      <div class="cw-ticker-menu" id="cw-ticker-menu" role="listbox" aria-label="Top 10 cryptocurrencies" hidden>
+        <div class="cw-ticker-list" id="cw-ticker-list"></div>
+        <div class="cw-ticker-footer" id="cw-ticker-footer">Source: CoinGecko</div>
+      </div>
     </div>
   </div>
 </div>
+<link rel="stylesheet" href="{{ '/assets/ticker.css' | relative_url }}">
+<script defer src="{{ '/assets/ticker.js' | relative_url }}"></script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -29,6 +61,24 @@
   var allowed = { day: true, evening: true, night: true };
   var bar = document.querySelector(".theme-toggle");
   if (!bar) return;
+  var menuBtn = document.getElementById("cw-theme-btn");
+  var menu = document.getElementById("cw-theme-menu");
+
+  function closeMenu() {
+    if (!menu || !menuBtn) return;
+    menu.hidden = true;
+    menuBtn.setAttribute("aria-expanded", "false");
+    var caret = menuBtn.querySelector(".cw-theme-caret");
+    if (caret) caret.textContent = "▾";
+  }
+
+  function openMenu() {
+    if (!menu || !menuBtn) return;
+    menu.hidden = false;
+    menuBtn.setAttribute("aria-expanded", "true");
+    var caret = menuBtn.querySelector(".cw-theme-caret");
+    if (caret) caret.textContent = "▴";
+  }
 
   function apply(t, persist) {
     if (!allowed[t]) t = "day";
@@ -38,26 +88,41 @@
     }
     var buttons = bar.querySelectorAll("[data-theme-set]");
     for (var i = 0; i < buttons.length; i++) {
-      buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-theme-set") === t ? "true" : "false");
+      var on = buttons[i].getAttribute("data-theme-set") === t;
+      buttons[i].setAttribute("aria-pressed", on ? "true" : "false");
+      buttons[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    var icons = bar.querySelectorAll("[data-theme-icon]");
+    for (var j = 0; j < icons.length; j++) {
+      icons[j].hidden = icons[j].getAttribute("data-theme-icon") !== t;
     }
   }
 
   apply(root.getAttribute("data-theme") || "day", false);
 
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () {
+      if (menu && menu.hidden) openMenu(); else closeMenu();
+    });
+  }
+
   bar.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-theme-set]");
     if (!btn || !bar.contains(btn)) return;
     apply(btn.getAttribute("data-theme-set"), true);
+    closeMenu();
+    if (menuBtn) menuBtn.focus();
   });
 
-  bar.addEventListener("keydown", function (e) {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    var buttons = Array.prototype.slice.call(bar.querySelectorAll("[data-theme-set]"));
-    var i = buttons.indexOf(document.activeElement);
-    if (i < 0) return;
-    e.preventDefault();
-    var n = e.key === "ArrowRight" ? (i + 1) % buttons.length : (i - 1 + buttons.length) % buttons.length;
-    buttons[n].focus();
+  document.addEventListener("click", function (e) {
+    if (menu && !menu.hidden && !bar.contains(e.target)) closeMenu();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && menu && !menu.hidden) {
+      closeMenu();
+      if (menuBtn) menuBtn.focus();
+    }
   });
 })();
 </script>
