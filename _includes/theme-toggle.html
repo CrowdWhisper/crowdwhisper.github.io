@@ -23,12 +23,27 @@
       </div>
     </div>
 
+    <div class="cw-lang-dd" id="cw-lang-dd" role="group" aria-label="Language" translate="no">
+      <button type="button" class="cw-lang-btn" id="cw-lang-btn" aria-haspopup="true" aria-expanded="false" aria-controls="cw-lang-menu" aria-label="Change language" title="Language">
+        <svg class="cw-lang-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/><path fill="none" stroke="currentColor" stroke-width="1.4" d="M4.6 7.5h14.8M4.6 16.5h14.8"/></svg>
+        <span class="cw-lang-caret" aria-hidden="true">&#9662;</span>
+      </button>
+      <div class="cw-lang-menu" id="cw-lang-menu" role="menu" aria-label="Language options" hidden>
+        <a class="cw-lang-opt" id="cw-lang-en" role="menuitem" href="https://crowdwhisper.github.io/"><span>English</span><span class="cw-lang-check" aria-hidden="true">&#10003;</span></a>
+        <a class="cw-lang-opt" id="cw-lang-native" role="menuitem" href="https://crowdwhisper.github.io/"><span id="cw-lang-native-label">Native (EN)</span><span class="cw-lang-check" aria-hidden="true">&#10003;</span></a>
+        <button type="button" class="cw-lang-opt cw-lang-select" id="cw-lang-select" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="cw-lang-list"><span>Selectable</span><span class="cw-lang-caret" aria-hidden="true">&#9662;</span></button>
+        <div class="cw-lang-list" id="cw-lang-list" role="menu" aria-label="Choose a language" hidden></div>
+      </div>
+    </div>
+
     <div
       class="cw-ticker"
       id="cw-ticker"
       data-fallback-url="{{ '/assets/data/prices-fallback.json' | relative_url }}"
       data-avatar-base="{{ '/assets/avatars/' | relative_url }}"
     >
+      <div class="cw-ticker-group">
+      <span class="cw-athlete-slot" id="cw-athlete-slot" aria-hidden="true"></span>
       <button
         type="button"
         class="cw-ticker-btn"
@@ -37,13 +52,13 @@
         aria-expanded="false"
         aria-controls="cw-ticker-menu"
       >
-        <span class="cw-athlete-slot" id="cw-athlete-slot" aria-hidden="true"></span>
         <img class="cw-ticker-avatar" id="cw-ticker-avatar" src="" alt="" width="22" height="22" />
         <span class="cw-ticker-sym" id="cw-ticker-sym">BTC</span>
         <span class="cw-ticker-price" id="cw-ticker-price">--</span>
         <span class="cw-ticker-chg" id="cw-ticker-chg">--</span>
         <span class="cw-ticker-caret" aria-hidden="true">▾</span>
       </button>
+      </div>
 
       <div class="cw-ticker-menu" id="cw-ticker-menu" role="listbox" aria-label="Top 10 cryptocurrencies" hidden>
         <div class="cw-ticker-list" id="cw-ticker-list"></div>
@@ -74,6 +89,7 @@
 
   function openMenu() {
     if (!menu || !menuBtn) return;
+    document.dispatchEvent(new CustomEvent("cw:menu-open", { detail: "theme" }));
     menu.hidden = false;
     menuBtn.setAttribute("aria-expanded", "true");
     var caret = menuBtn.querySelector(".cw-theme-caret");
@@ -116,6 +132,10 @@
 
   document.addEventListener("click", function (e) {
     if (menu && !menu.hidden && !bar.contains(e.target)) closeMenu();
+  });
+
+  document.addEventListener("cw:menu-open", function (e) {
+    if (e.detail !== "theme") closeMenu();
   });
 
   document.addEventListener("keydown", function (e) {

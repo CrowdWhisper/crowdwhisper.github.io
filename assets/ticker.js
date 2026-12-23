@@ -573,6 +573,7 @@
   }
 
   function openMenu() {
+    document.dispatchEvent(new CustomEvent("cw:menu-open", { detail: "ticker" }));
     menuEl.hidden = false;
     btnEl.setAttribute("aria-expanded", "true");
   }
@@ -588,6 +589,10 @@
 
   document.addEventListener("click", function (e) {
     if (!menuEl.hidden && !rootEl.contains(e.target)) closeMenu();
+  });
+
+  document.addEventListener("cw:menu-open", function (e) {
+    if (e.detail !== "ticker") closeMenu();
   });
 
   document.addEventListener("keydown", function (e) {
@@ -693,4 +698,218 @@
   }
 
   loadLive();
+})();
+
+/* CrowdWhisper language dropdown.
+ * Uses plain Google Translate links (translate.goog); no third-party scripts are loaded.
+ * English  -> https://crowdwhisper.github.io<path>
+ * Others   -> https://crowdwhisper-github-io.translate.goog<path>?_x_tr_sl=en&_x_tr_tl=<code>&_x_tr_hl=<code>
+ */
+(function () {
+  "use strict";
+
+  var dd = document.getElementById("cw-lang-dd");
+  if (!dd) return;
+
+  var btn = document.getElementById("cw-lang-btn");
+  var menu = document.getElementById("cw-lang-menu");
+  var enLink = document.getElementById("cw-lang-en");
+  var nativeLink = document.getElementById("cw-lang-native");
+  var nativeLabel = document.getElementById("cw-lang-native-label");
+  var selectBtn = document.getElementById("cw-lang-select");
+  var list = document.getElementById("cw-lang-list");
+  var caret = btn.querySelector(".cw-lang-caret");
+
+  var ORIGIN_HOST = "crowdwhisper.github.io";
+  var TRANSLATE_HOST = "crowdwhisper-github-io.translate.goog";
+
+  var LANGS = [
+    { code: "nl", native: "Nederlands", en: "Dutch" },
+    { code: "de", native: "Deutsch", en: "German" },
+    { code: "fr", native: "Français", en: "French" },
+    { code: "es", native: "Español", en: "Spanish" },
+    { code: "pt", native: "Português", en: "Portuguese" },
+    { code: "it", native: "Italiano", en: "Italian" },
+    { code: "pl", native: "Polski", en: "Polish" },
+    { code: "sv", native: "Svenska", en: "Swedish" },
+    { code: "da", native: "Dansk", en: "Danish" },
+    { code: "no", native: "Norsk", en: "Norwegian" },
+    { code: "fi", native: "Suomi", en: "Finnish" },
+    { code: "tr", native: "Türkçe", en: "Turkish" },
+    { code: "uk", native: "Українська", en: "Ukrainian" },
+    { code: "ru", native: "Русский", en: "Russian" },
+    { code: "ar", native: "العربية", en: "Arabic" },
+    { code: "hi", native: "हिन्दी", en: "Hindi" },
+    { code: "ja", native: "日本語", en: "Japanese" },
+    { code: "ko", native: "한국어", en: "Korean" },
+    { code: "zh-CN", native: "中文", en: "Chinese" }
+  ];
+
+  function onTranslateHost() {
+    return /(^|.)translate.goog$/i.test(location.hostname);
+  }
+
+  function cleanSearch() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return ""; }
+    var keep = [];
+    params.forEach(function (v, k) {
+      if (k.indexOf("_x_tr_") !== 0) keep.push(encodeURIComponent(k) + "=" + encodeURIComponent(v));
+    });
+    return keep.length ? "?" + keep.join("&") : "";
+  }
+
+  function currentPath() {
+    return location.pathname || "/";
+  }
+
+  function englishUrl() {
+    return "https://" + ORIGIN_HOST + currentPath() + cleanSearch() + location.hash;
+  }
+
+  function translateUrl(code) {
+    var q = cleanSearch();
+    q += (q ? "&" : "?") + "_x_tr_sl=en&_x_tr_tl=" + encodeURIComponent(code) + "&_x_tr_hl=" + encodeURIComponent(code);
+    return "https://" + TRANSLATE_HOST + currentPath() + q + location.hash;
+  }
+
+  function currentTl() {
+    if (!onTranslateHost()) return "";
+    try { return (new URLSearchParams(location.search).get("_x_tr_tl") || "").toLowerCase(); } catch (e) { return ""; }
+  }
+
+  function browserLang() {
+    var raw = "";
+    try { raw = (navigator.languages && navigator.languages[0]) || navigator.language || ""; } catch (e) {}
+    return String(raw || "en");
+  }
+
+  function nativeCode() {
+    var raw = browserLang();
+    var lower = raw.toLowerCase();
+    if (lower === "zh-tw" || lower === "zh-hk" || lower === "zh-hant" || lower.indexOf("zh-hant") === 0) return "zh-TW";
+    if (lower.indexOf("zh") === 0) return "zh-CN";
+    if (lower === "nb" || lower === "nn" || lower.indexOf("nb-") === 0 || lower.indexOf("nn-") === 0) return "no";
+    var primary = lower.split("-")[0].replace(/[^a-z]/g, "");
+    return primary || "en";
+  }
+
+  function isEnglishCode(code) {
+    return !code || code.toLowerCase().split("-")[0] === "en";
+  }
+
+  function mark(el, on) {
+    if (!el) return;
+    el.classList.toggle("is-active", !!on);
+    if (on) el.setAttribute("aria-current", "true"); else el.removeAttribute("aria-current");
+  }
+
+  function setup() {
+    var translated = onTranslateHost();
+    var tl = currentTl();
+    var nat = nativeCode();
+    var natEnglish = isEnglishCode(nat);
+
+    enLink.href = englishUrl();
+    mark(enLink, !translated);
+
+    nativeLabel.textContent = "Native (" + (natEnglish ? "EN" : nat.split("-")[0].toUpperCase()) + ")";
+    if (natEnglish) {
+      nativeLink.href = englishUrl();
+      mark(nativeLink, !translated);
+    } else {
+      nativeLink.href = translateUrl(nat);
+      mark(nativeLink, translated && tl === nat.toLowerCase());
+    }
+
+    list.innerHTML = "";
+    LANGS.forEach(function (l) {
+      var a = document.createElement("a");
+      a.className = "cw-lang-opt";
+      a.setAttribute("role", "menuitem");
+      a.href = translateUrl(l.code);
+      a.setAttribute("lang", l.code);
+      a.setAttribute("hreflang", l.code);
+      var name = document.createElement("span");
+      name.className = "cw-lang-native-name";
+      name.textContent = l.native + " / " + l.en;
+      var code = document.createElement("span");
+      code.className = "cw-lang-code";
+      code.textContent = l.code.split("-")[0].toUpperCase();
+      a.appendChild(name);
+      a.appendChild(code);
+      if (translated && tl === l.code.toLowerCase()) a.classList.add("is-active");
+      list.appendChild(a);
+    });
+  }
+
+  function closeList() {
+    list.hidden = true;
+    selectBtn.setAttribute("aria-expanded", "false");
+    var c = selectBtn.querySelector(".cw-lang-caret");
+    if (c) c.textContent = "▾";
+  }
+
+  function closeMenu() {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    if (caret) caret.textContent = "▾";
+    closeList();
+  }
+
+  function openMenu() {
+    document.dispatchEvent(new CustomEvent("cw:menu-open", { detail: "lang" }));
+    setup();
+    menu.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    if (caret) caret.textContent = "▴";
+  }
+
+  btn.addEventListener("click", function () {
+    if (menu.hidden) openMenu(); else closeMenu();
+  });
+
+  selectBtn.addEventListener("click", function () {
+    if (list.hidden) {
+      list.hidden = false;
+      selectBtn.setAttribute("aria-expanded", "true");
+      var c = selectBtn.querySelector(".cw-lang-caret");
+      if (c) c.textContent = "▴";
+    } else {
+      closeList();
+    }
+  });
+
+  enLink.addEventListener("click", function (e) {
+    if (!onTranslateHost()) {
+      // Already on the English site (or a local preview): just mark English and close.
+      e.preventDefault();
+      closeMenu();
+    }
+  });
+
+  nativeLink.addEventListener("click", function (e) {
+    if (isEnglishCode(nativeCode()) && !onTranslateHost()) {
+      e.preventDefault();
+      closeMenu();
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!menu.hidden && !dd.contains(e.target)) closeMenu();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !menu.hidden) {
+      closeMenu();
+      btn.focus();
+    }
+  });
+
+  document.addEventListener("cw:menu-open", function (e) {
+    if (e.detail !== "lang") closeMenu();
+  });
+
+  setup();
 })();

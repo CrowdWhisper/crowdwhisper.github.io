@@ -4,7 +4,7 @@
 .theme-toggle-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
   flex-wrap: nowrap;
 }
@@ -35,8 +35,9 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
+  box-sizing: border-box;
   min-width: 46px;
-  min-height: 34px;
+  height: 36px;
   padding: 0 7px;
   border-radius: 8px;
   border: 1px solid var(--border);
@@ -110,7 +111,10 @@
 
 .cw-ticker {
   position: relative;
+  display: flex;
+  align-items: center;
   margin-left: auto;
+  flex: 0 0 auto;
   min-width: 0;
   --cw-surface: #ffffff;
   --cw-hover: #f2efe6;
@@ -129,12 +133,36 @@
   --cw-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
 
+/* Athlete sits just left of the fixed-width ticker button (moved out of the button so the
+   data area can use the compact fixed widths and still fit one row at 360px). */
+.cw-athlete-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+}
+
+.cw-ticker-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
 .cw-ticker-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 9px 2px 5px;
-  min-height: 36px;
+  justify-content: space-between;
+  box-sizing: border-box;
+  gap: 5px;
+  width: 216px;
+  flex: 0 0 216px;
+  height: 36px;
+  padding: 0 9px 0 7px;
+  white-space: nowrap;
+  overflow: hidden;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--cw-surface);
@@ -154,15 +182,6 @@
   outline-offset: 2px;
 }
 
-.cw-athlete-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-}
-
 .cw-ticker-avatar {
   width: 22px;
   height: 22px;
@@ -176,6 +195,23 @@
 
 .cw-ticker-sym {
   font-weight: 600;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.cw-ticker-price,
+.cw-ticker-chg {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.cw-ticker-chg {
+  min-width: 52px;
+  text-align: right;
+}
+
+.cw-ticker-caret {
+  flex: 0 0 auto;
 }
 
 .cw-ticker-price,
@@ -298,16 +334,23 @@
 @media (max-width: 480px) {
   .cw-ticker-btn {
     font-size: 0.8rem;
-    gap: 5px;
-    padding: 2px 7px 2px 4px;
+    gap: 4px;
+    width: 200px;
+    flex-basis: 200px;
+    padding: 0 7px 0 6px;
   }
 }
 
 @media (max-width: 380px) {
+  .theme-toggle-row {
+    gap: 6px;
+  }
   .cw-ticker-btn {
     font-size: 0.76rem;
     gap: 4px;
-    padding: 2px 6px 2px 3px;
+    width: 194px;
+    flex-basis: 194px;
+    padding: 0 6px 0 5px;
   }
   .cw-athlete-slot {
     width: 30px;
@@ -319,3 +362,142 @@
     height: 30px;
   }
 }
+
+/* Language dropdown (Google Translate links; no third-party scripts) */
+.cw-lang-dd {
+  position: relative;
+  flex: 0 0 auto;
+  --cw-surface: #ffffff;
+  --cw-hover: #f2efe6;
+  --cw-shadow: 0 10px 28px rgba(29, 34, 48, 0.14);
+}
+
+[data-theme="evening"] .cw-lang-dd {
+  --cw-surface: #352b24;
+  --cw-hover: #43362d;
+  --cw-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="night"] .cw-lang-dd {
+  --cw-surface: #1c1f26;
+  --cw-hover: #262b35;
+  --cw-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.cw-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 3px;
+  min-width: 46px;
+  height: 36px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--cw-surface);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cw-lang-btn:hover {
+  background: var(--cw-hover);
+}
+
+.cw-lang-icon {
+  display: block;
+}
+
+.cw-lang-caret {
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.cw-lang-btn:focus-visible,
+.cw-lang-opt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cw-lang-menu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  width: 206px;
+  max-width: calc(100vw - 30px);
+  padding: 4px 0;
+  background: var(--cw-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--cw-shadow);
+  z-index: 42;
+}
+
+.cw-lang-menu[hidden],
+.cw-lang-list[hidden] {
+  display: none;
+}
+
+.cw-lang-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 7px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cw-lang-opt:hover,
+.cw-lang-opt.is-active {
+  background: var(--cw-hover);
+}
+
+.cw-lang-opt.is-active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cw-lang-check {
+  visibility: hidden;
+  font-size: 0.8rem;
+}
+
+.cw-lang-opt.is-active .cw-lang-check {
+  visibility: visible;
+}
+
+.cw-lang-list {
+  max-height: min(300px, calc(100vh - 170px));
+  overflow-y: auto;
+  margin-top: 2px;
+  padding-top: 2px;
+  border-top: 1px solid var(--border);
+}
+
+.cw-lang-list .cw-lang-opt {
+  padding: 6px 11px 6px 18px;
+  font-size: 0.82rem;
+}
+
+.cw-lang-native-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cw-lang-code {
+  color: var(--muted);
+  font-size: 0.72rem;
+  flex: 0 0 auto;
+}
+
