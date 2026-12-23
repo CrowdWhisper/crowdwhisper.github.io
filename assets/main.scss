@@ -518,3 +518,128 @@ details.sources li:target {
     white-space: nowrap;
   }
 }
+
+// Previous / next article buttons (< >) left of the About button: same box as the About button.
+.site-nav.cw-about-nav {
+  gap: 6px;
+}
+
+.cw-postnav-btn,
+.cw-postnav-btn:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--cw-about-surface);
+  color: var(--text);
+  line-height: 1;
+  text-decoration: none;
+  flex: 0 0 auto;
+}
+
+.cw-postnav-btn:hover {
+  background: var(--cw-about-hover);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.cw-postnav-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cw-postnav-icon {
+  display: block;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.cw-postnav-btn.is-disabled,
+.cw-postnav-btn.is-disabled:hover {
+  opacity: 0.38;
+  background: var(--cw-about-surface);
+  cursor: default;
+}
+
+// Keep the logo + title and the three buttons on one line on narrow phones.
+.site-header .site-title {
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 359px) {
+  .site-header > .wrapper {
+    gap: 8px;
+  }
+
+  .site-nav.cw-about-nav {
+    gap: 4px;
+  }
+
+  .cw-postnav-btn,
+  .cw-postnav-btn:visited,
+  .cw-about-link,
+  .cw-about-link:visited {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+  }
+}
+
+// Home page: article type label (Daily / Special / Breaking) under the date.
+.post-list .post-meta {
+  display: block;
+}
+
+.post-type {
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  background: transparent;
+}
+
+.post-type-special {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.post-type-breaking {
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.post-list h3 {
+  margin-top: 4px;
+}
+
+// Very narrow phones (under 345px): tighten the title side so < > and About stay clear of it.
+@media screen and (max-width: 344px) {
+  .site-header > .wrapper {
+    gap: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .site-header .site-title {
+    gap: 6px;
+    font-size: 22px;
+  }
+
+  .site-header .site-title .site-logo {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+}

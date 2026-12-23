@@ -8,6 +8,7 @@
     {%- assign on_about = false -%}
     {%- if page.url == "/about/" or page.url == "/about/index.html" -%}{%- assign on_about = true -%}{%- endif -%}
     <nav class="site-nav cw-about-nav" aria-label="Site">
+    {%- include article-nav.html -%}
       <a class="cw-about-link{% if on_about %} is-current{% endif %}" href="{{ about_url }}" aria-label="About" title="About"{% if on_about %} aria-current="page"{% endif %}>
         <svg class="cw-about-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"/>

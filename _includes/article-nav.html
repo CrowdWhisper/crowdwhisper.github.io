@@ -1,0 +1,33 @@
+{%- comment -%}
+  Previous / next article buttons (< >) shown left of the About button in the header.
+  On a post: < = older article (page.previous), > = newer article (page.next); disabled when none.
+  Elsewhere (Home, About, ...): < = latest article, > = disabled (nothing newer than Home).
+{%- endcomment -%}
+{%- capture cw_chev_left -%}<svg class="cw-postnav-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>{%- endcapture -%}
+{%- capture cw_chev_right -%}<svg class="cw-postnav-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>{%- endcapture -%}
+{%- assign cw_prev_url = nil -%}{%- assign cw_prev_label = "No older article" -%}
+{%- assign cw_next_url = nil -%}{%- assign cw_next_label = "No newer article" -%}
+{%- if page.layout == "post" -%}
+  {%- if page.previous -%}
+    {%- assign cw_prev_url = page.previous.url | relative_url -%}
+    {%- capture cw_prev_label -%}Previous article: {{ page.previous.title | escape }}{%- endcapture -%}
+  {%- endif -%}
+  {%- if page.next -%}
+    {%- assign cw_next_url = page.next.url | relative_url -%}
+    {%- capture cw_next_label -%}Next article: {{ page.next.title | escape }}{%- endcapture -%}
+  {%- endif -%}
+{%- elsif site.posts.size > 0 -%}
+  {%- assign cw_latest = site.posts.first -%}
+  {%- assign cw_prev_url = cw_latest.url | relative_url -%}
+  {%- capture cw_prev_label -%}Latest article: {{ cw_latest.title | escape }}{%- endcapture -%}
+{%- endif -%}
+{%- if cw_prev_url -%}
+<a class="cw-postnav-btn cw-postnav-prev" href="{{ cw_prev_url }}" aria-label="{{ cw_prev_label }}" title="{{ cw_prev_label }}">{{ cw_chev_left }}</a>
+{%- else -%}
+<span class="cw-postnav-btn cw-postnav-prev is-disabled" role="link" aria-disabled="true" aria-label="{{ cw_prev_label }}" title="{{ cw_prev_label }}">{{ cw_chev_left }}</span>
+{%- endif -%}
+{%- if cw_next_url -%}
+<a class="cw-postnav-btn cw-postnav-next" href="{{ cw_next_url }}" aria-label="{{ cw_next_label }}" title="{{ cw_next_label }}">{{ cw_chev_right }}</a>
+{%- else -%}
+<span class="cw-postnav-btn cw-postnav-next is-disabled" role="link" aria-disabled="true" aria-label="{{ cw_next_label }}" title="{{ cw_next_label }}">{{ cw_chev_right }}</span>
+{%- endif -%}

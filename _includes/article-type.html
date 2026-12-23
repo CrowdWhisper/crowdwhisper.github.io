@@ -1,0 +1,32 @@
+{%- comment -%}
+  Resolves the article type label (Daily / Special / Breaking) of the post passed as `include.item`.
+  Output is exactly one word, so callers capture it.
+  1. Explicit front matter `article_type` (daily | special | feature | deep-dive | breaking).
+  2. `categories` / `tags` containing breaking, special, feature, deep-dive or daily.
+  3. Fallback for posts without type metadata:
+     - breaking: the intro says "Developing story" (every published breaking article does);
+     - special:  the intro says "general education" (every feature and special does);
+     - otherwise daily.
+{%- endcomment -%}
+{%- assign cw_kind = "" -%}
+{%- assign cw_explicit = include.item.article_type | default: "" | append: "" | downcase | strip -%}
+{%- if cw_explicit == "breaking" -%}{%- assign cw_kind = "Breaking" -%}
+{%- elsif cw_explicit == "special" or cw_explicit == "feature" or cw_explicit == "deep-dive" or cw_explicit == "deep dive" -%}{%- assign cw_kind = "Special" -%}
+{%- elsif cw_explicit == "daily" -%}{%- assign cw_kind = "Daily" -%}
+{%- endif -%}
+{%- if cw_kind == "" -%}
+  {%- assign cw_cats = include.item.categories | join: " | " | downcase -%}
+  {%- assign cw_tags = include.item.tags | join: " | " | downcase -%}
+  {%- assign cw_terms = cw_cats | append: " | " | append: cw_tags | prepend: "| " | append: " |" -%}
+  {%- if cw_terms contains "| breaking |" or cw_terms contains "| breaking-news |" -%}{%- assign cw_kind = "Breaking" -%}
+  {%- elsif cw_terms contains "| special |" or cw_terms contains "| feature |" or cw_terms contains "| features |" or cw_terms contains "| deep-dive |" -%}{%- assign cw_kind = "Special" -%}
+  {%- elsif cw_terms contains "| daily |" -%}{%- assign cw_kind = "Daily" -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if cw_kind == "" -%}
+  {%- if include.item.content contains "Developing story" -%}{%- assign cw_kind = "Breaking" -%}
+  {%- elsif include.item.content contains "general education" -%}{%- assign cw_kind = "Special" -%}
+  {%- else -%}{%- assign cw_kind = "Daily" -%}
+  {%- endif -%}
+{%- endif -%}
+{{- cw_kind -}}
